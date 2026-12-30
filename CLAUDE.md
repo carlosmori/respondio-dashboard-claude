@@ -14,7 +14,7 @@ Panel local de solo lectura para respond.io. Quien lo usa casi seguro **no progr
 
 1. `node -v`: tiene que ser 20 o más. Si falta, guiá a la persona a https://nodejs.org.
 2. `npm run demo` en segundo plano. Abre el navegador con datos inventados. No hace falta `npm install`. Al terminar, frenalo.
-3. La llave se crea en respond.io: Settings → Integrations → Developer API → Edit → Add Access Token. Hace falta el plan Growth o la prueba gratis.
+3. La llave se crea en respond.io: Configuración → Integraciones → Explorar → Herramientas para desarrolladores → API de desarrollador → Gestionar → Añadir token de acceso (en inglés, Settings → Integrations → Developer API → Add Access Token). Hace falta el plan Growth o la prueba gratis.
 4. `npm run llave`. En Mac podés correrlo vos: abre un cartel donde la persona la pega sin que se vea. En Windows o Linux, pedile que lo corra en su propia terminal.
 5. `npm start` en segundo plano. Pasale la dirección que imprime.
 6. Preguntale el nombre del negocio y sus etapas en orden, y cuáles son finales. Escribilos en `config.json`.

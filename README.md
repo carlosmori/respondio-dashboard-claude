@@ -36,7 +36,11 @@ No hay nada más que instalar. `npm run demo` abre el panel con un negocio inven
 
 ### 1. Creá la llave
 
-En respond.io: **Settings → Integrations → Developer API → Edit → Add Access Token**. Copiala.
+En respond.io, en español:
+
+**Configuración → Integraciones → Explorar → Herramientas para desarrolladores → API de desarrollador → Gestionar → Añadir token de acceso**
+
+En inglés: Settings → Integrations → Developer API → Add Access Token. "Token de acceso" es el nombre que le da respond.io a la llave. Copiala.
 
 La API viene [desde el plan Growth](https://respond.io/help/integrations/developer-api). La prueba gratis de 7 días [incluye las funciones de Growth](https://respond.io/pricing), salvo las difusiones.
 

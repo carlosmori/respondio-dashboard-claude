@@ -158,7 +158,7 @@ function sinLlave() {
   verVacio("Falta conectar tu cuenta",
     el("p", "suave", "La llave queda en esta computadora. El navegador nunca la recibe."),
     el("ol", "",
-      el("li", "", "En respond.io: Settings, Integrations, Developer API, Edit, Add Access Token. Copiá la llave."),
+      el("li", "", "En respond.io: Configuración, Integraciones, API de desarrollador, Gestionar, Añadir token de acceso. Copiá la llave."),
       el("li", "", "En la terminal, dentro de esta carpeta: ", el("code", "", "npm run llave")),
       el("li", "", "Pegala, apretá Enter y volvé acá.")),
     el("div", "acciones", boton("Ya la cargué", "primario", cargar), boton("Ver con datos inventados", "", verDemo)));
