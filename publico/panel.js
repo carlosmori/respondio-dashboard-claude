@@ -48,7 +48,7 @@ const titulo = (t, bajada) => el("div", "titulo", el("h2", "", t), bajada && el(
 
 function verEspera(p) {
   const reales = p.esperando.filter((e) => !e.cierre), cierres = p.esperando.length - reales.length;
-  const s = el("section", "", titulo("¿A quién no le contesté?", "Chats abiertos donde el cliente habló último"));
+  const s = el("section", "", titulo("¿A quién no le contesté?", "Chats abiertos sin respuesta de tu equipo"));
   const frase = reales.length
     ? `${reales.length === 1 ? "persona espera" : "personas esperan"} una respuesta. ${reales[0].nombre} es quien más esperó: ${tiempo(Date.now() - reales[0].desde)}.`
     : "Nadie está esperando. Todos los chats abiertos que leí tienen respuesta.";
@@ -60,7 +60,7 @@ function verEspera(p) {
       : resta > 0 ? el("span", "pastilla" + (resta < 4 * HORA ? " aviso" : ""), `Quedan ${tiempo(resta)}`)
       : el("span", "pastilla alerta", "Solo con plantilla");
     return [
-      el("td", "nombre", e.nombre, el("small", "", e.canal)), el("td", "nowrap", tiempo(Date.now() - e.desde)), el("td", "texto", e.texto), el("td", "nowrap", e.etapa),
+      el("td", "nombre", e.nombre, el("small", "", e.canal)), el("td", "nowrap", tiempo(Date.now() - e.desde)), el("td", "texto", e.texto, e.derivado ? el("small", "", "El agente lo derivó y nadie siguió") : null), el("td", "nowrap", e.etapa),
       el("td", "nowrap" + (e.dueno ? "" : " suave"), e.dueno || "Sin asignar"), el("td", "nowrap", estado),
     ];
   };

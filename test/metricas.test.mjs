@@ -85,6 +85,18 @@ test("atribuye la respuesta a quien contestó y el pendiente a quien lo tiene", 
   assert.equal(de("Sin asignar").asignados, 1);
 });
 
+test("si el agente de IA derivó y nadie siguió, el cliente sigue esperando", () => {
+  const ia = { sender: { source: "ai_agent", userId: 9 } };
+  const charla = [mensaje(AHORA - 2 * HORA, "incoming"), mensaje(AHORA - 2 * HORA + MIN, "outgoing", ia)];
+  const p = ver([
+    [{ id: 1, assignee: { id: 7 } }, charla],
+    [{ id: 2, assignee: { id: 9 } }, charla],
+    [{ id: 3, assignee: { id: 7 } }, [...charla, mensaje(AHORA - HORA, "outgoing")]],
+    [{ id: 4, assignee: { id: 7 } }, [...charla, mensaje(AHORA - HORA, "incoming", dice("Gracias!"))]],
+  ]);
+  assert.deepEqual(p.esperando.map((e) => [e.id, e.derivado, e.desde]), [[1, true, AHORA - 2 * HORA], [4, true, AHORA - 2 * HORA]]);
+});
+
 test("encuentra la etapa con más gente quieta y no cuenta las finales", () => {
   const p = ver([
     [{ id: 1, lifecycle: "Presupuesto" }, null], [{ id: 2, lifecycle: "Presupuesto" }, null],
@@ -114,6 +126,7 @@ test("la demostración es coherente", () => {
   const p = calcular(datosDemo(AHORA), { ...cfg, ...CONFIG_DEMO }, { ahora: AHORA });
   assert.ok(p.esperando.length >= 5 && p.tiempos.respuestas > 40);
   assert.equal(p.traba, "Presupuesto enviado");
+  assert.equal(p.esperando.filter((e) => e.derivado).length, 1);
   assert.ok(p.esperando.every((e) => e.desde < AHORA));
   assert.equal(p.tiempos.rangos.reduce((a, r) => a + r.cantidad, 0), p.tiempos.respuestas);
 });

@@ -10,6 +10,7 @@ export const CONFIG_DEMO = {
 const NOMBRES = "Lucía Vega,Mateo Ibarra,Sol Medina,Tomás Rey,Julia Campos,Nicolás Paz,Emma Luna,Bautista Ríos,Olivia Sosa,Dante Molina,Renata Cruz,Simón Vidal,Abril Ponce,Lautaro Gil,Martina Salas,Joaquín Mora,Isabel Prado,Bruno Cano,Elena Duarte,Hugo Rivas,Clara Montes,Iván Costa,Alma Ferrer,León Aguirre".split(",");
 const PEDIDOS = ["Hola, ¿tienen stock del modelo negro?", "¿Hacen envíos al interior?", "Me pasás el precio, por favor?", "¿Puedo pagar en cuotas?", "Quiero encargar dos, ¿cómo hago?", "¿Hasta qué hora están hoy?", "¿Me guardan uno hasta mañana?", "Vi el anuncio y me interesa, ¿cómo sigue?"];
 const EQUIPO = [{ id: 1, firstName: "Paula", lastName: "Ríos" }, { id: 2, firstName: "Marcos", lastName: "Gil" }, { id: 3, firstName: "Inés", lastName: "Soto" }];
+const LUNA = { id: 9, firstName: "Luna", lastName: "" };
 const CANALES = [{ id: 10, name: "WhatsApp ventas", source: "whatsapp_cloud" }, { id: 11, name: "Instagram", source: "instagram" }];
 
 function azar(semilla) {
@@ -34,7 +35,8 @@ export function datosDemo(ahora = Date.now()) {
     const id = 5000 + i, canal = r() < 0.7 ? 10 : 11, x = r();
     const lifecycle = x < 0.2 ? "Nuevo" : x < 0.42 ? "Interesado" : x < 0.72 ? "Presupuesto enviado" : x < 0.9 ? "Cliente" : "Perdido";
     const final = CONFIG_DEMO.etapasFinales.includes(lifecycle);
-    const dueno = r() < 0.12 ? null : EQUIPO[r() < 0.5 ? 0 : r() < 0.65 ? 1 : 2];
+    const derivado = i === 30; // el agente lo pasó a una persona y nadie siguió
+    const dueno = derivado ? EQUIPO[1] : r() < 0.12 ? null : EQUIPO[r() < 0.5 ? 0 : r() < 0.65 ? 1 : 2];
     const quieto = r() < (lifecycle === "Presupuesto enviado" ? 0.62 : final ? 0.5 : 0.22);
     const charla = [];
     const esperaAhora = i % 21 === 4;
@@ -50,16 +52,19 @@ export function datosDemo(ahora = Date.now()) {
       t = t0 + (0.6 + r()) * DIA;
     }
     if (esperaAhora) charla.push(msj(id, ahora - [26, 3.2, 0.4, 7.5, 1.3, 19, 0.2, 5][Math.floor(i / 21)] * HORA, true, PEDIDOS[Math.floor(i / 21)], canal));
+    else if (derivado) charla.push(msj(id, ahora - 2.4 * HORA, true, "¿Hacen factura A?", canal), msj(id, ahora - 2.4 * HORA + 15_000, false, "Te paso con una persona del equipo.", canal, { source: "ai_agent", userId: 9 }));
     else if (i % 50 === 9) charla.push(msj(id, ahora - 5 * HORA, true, "Perfecto, gracias!", canal));
+    // Un agente de IA solo contesta los chats que tiene asignados: si fue el último en responder, sigue siendo suyo.
+    const conAgente = !derivado && charla.findLast((m) => m.traffic === "outgoing")?.sender.source === "ai_agent";
     mensajes.set(id, charla.reverse());
     idsActivos.add(id);
     contactos.push({
       id, firstName: NOMBRES[i % NOMBRES.length].split(" ")[0], lastName: NOMBRES[(i * 7 + Math.floor(i / 24)) % NOMBRES.length].split(" ")[1],
-      status: esperaAhora || i % 50 === 9 || (!final && r() < 0.6) ? "open" : "closed", assignee: dueno, lifecycle, created_at: Math.floor((ahora - 40 * DIA) / 1000),
+      status: esperaAhora || derivado || i % 50 === 9 || (!final && r() < 0.6) ? "open" : "closed", assignee: conAgente ? LUNA : dueno, lifecycle, created_at: Math.floor((ahora - 40 * DIA) / 1000),
     });
   }
   return {
-    tomado: ahora, usuarios: [...EQUIPO, { id: 9, firstName: "Luna", lastName: "" }], canales: CANALES, contactos, idsActivos, mensajes, cortados: new Set(),
+    tomado: ahora, usuarios: [...EQUIPO, LUNA], canales: CANALES, contactos, idsActivos, mensajes, cortados: new Set(),
     lectura: { leidas: contactos.length, posibles: contactos.length, contactosCortados: false },
   };
 }

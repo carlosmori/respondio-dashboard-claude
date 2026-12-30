@@ -41,7 +41,7 @@ function quienContesto(m, nombres) {
 export function turnos(mensajes, cuentan, cortado = false) {
   const orden = mensajes.map((m) => ({ m, t: horaDelMensaje(m) })).filter((x) => x.t).sort((a, b) => a.t - b.t);
   const hechos = [];
-  let espera = null, ultimoCliente = null, vioSalida = !cortado;
+  let espera = null, ultimoCliente = null, vioSalida = !cortado, delAgente = null;
   for (const { m, t } of orden) {
     if (m.traffic === "incoming") {
       ultimoCliente = { t, m };
@@ -49,12 +49,14 @@ export function turnos(mensajes, cuentan, cortado = false) {
       if (!espera) espera = { inicio: t, seguro: vioSalida, cierre };
       else if (espera.cierre && !cierre) { espera.inicio = t; espera.cierre = false; }
     } else if (!fallo(m) && (!m.sender?.source || cuentan.includes(m.sender.source))) {
+      // Si contestó el agente de IA, se recuerda desde cuándo esperaba el cliente, por si después lo derivó a una persona.
+      delAgente = m.sender?.source !== "ai_agent" ? null : espera && !espera.cierre ? { inicio: espera.inicio, id: String(m.sender.userId) } : delAgente;
       if (espera?.seguro && !espera.cierre) hechos.push({ inicio: espera.inicio, demora: t - espera.inicio, m });
       espera = null;
       vioSalida = true;
     }
   }
-  return { hechos, espera, ultimoCliente, ultimo: orden.at(-1)?.t ?? null };
+  return { hechos, espera, delAgente, ultimoCliente, ultimo: orden.at(-1)?.t ?? null };
 }
 
 const RANGOS = [
@@ -84,17 +86,21 @@ export function calcular(datos, cfg, { dias = 14, ahora = Date.now() } = {}) {
     const filaDueno = esAbierto ? persona(dueno ?? "nadie", dueno ? nombres.get(dueno) : "Sin asignar") : null;
     if (filaDueno) filaDueno.asignados++;
 
+    // El agente dijo "te paso con una persona", el chat ya es de alguien del equipo y nadie siguió: sigue esperando.
+    const derivado = Boolean(t.delAgente && dueno && dueno !== t.delAgente.id && (!t.espera || t.espera.cierre));
+    const pendiente = derivado ? { inicio: t.delAgente.inicio, cierre: false } : t.espera;
+
     let espera = false;
-    if (esAbierto && t.espera) {
+    if (esAbierto && pendiente) {
       const texto = textoDe(t.ultimoCliente.m);
       const canal = canales.get(t.ultimoCliente.m.channelId);
-      const cierre = t.espera.cierre;
+      const cierre = pendiente.cierre;
       espera = !cierre;
       if (espera) filaDueno.esperando++;
       esperando.push({
-        id: c.id, nombre: nombreDe(c) || "Sin nombre", texto, cierre,
+        id: c.id, nombre: nombreDe(c) || "Sin nombre", texto, cierre, derivado,
         canal: canal?.name || "Canal", etapa: c.lifecycle || "Sin etapa",
-        dueno: dueno ? nombres.get(dueno) : null, desde: t.espera.inicio,
+        dueno: dueno ? nombres.get(dueno) : null, desde: pendiente.inicio,
         // WhatsApp deja escribir libre hasta 24 h después del último mensaje del cliente.
         ventana: /whatsapp/i.test(canal?.source || "") ? t.ultimoCliente.t + DIA : null,
       });

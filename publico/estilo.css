@@ -48,6 +48,7 @@ td:last-child, th:last-child { padding-right: 0; }
 .nombre { font-weight: 600; white-space: nowrap; }
 .nombre small { display: block; font-weight: 400; font-size: 13px; color: var(--suave); }
 .texto { min-width: 180px; overflow-wrap: anywhere; }
+.texto small { display: block; font-size: 13px; color: var(--suave); }
 .nowrap { white-space: nowrap; }
 .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 26px; }
 .cifras div { padding-left: 14px; border-left: 2px solid var(--acento); }

@@ -2,7 +2,7 @@
 
 Un panel que corre en tu computadora y contesta tres preguntas sobre tus chats de respond.io:
 
-1. **¿A quién no le contesté?** Quién espera, qué escribió y cuánto te queda para escribirle por WhatsApp sin plantilla.
+1. **¿A quién no le contesté?** Quién espera, qué escribió y cuánto te queda para escribirle por WhatsApp sin plantilla. También los que tu agente de IA derivó a una persona y nadie siguió.
 2. **¿Cuánto tardamos y quién atiende?** La demora típica, los que esperaron de más, a qué hora pasa y qué hizo cada persona.
 3. **¿Dónde se traba la gente?** En qué etapa hay más contactos sin un mensaje hace días.
 
