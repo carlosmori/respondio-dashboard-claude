@@ -7,7 +7,8 @@ import { mensaje } from "./ayuda.mjs";
 
 const MIN = 60_000, HORA = 60 * MIN, DIA = 24 * HORA;
 const AHORA = Date.UTC(2026, 11, 30, 15);
-const cfg = { ...(await leerConfig()), zonaHoraria: "UTC" };
+// Sin tu config.json: las pruebas tienen que dar lo mismo aunque cambies tus etapas.
+const cfg = { ...(await leerConfig(new URL("./no-existe.json", import.meta.url))), etapasFinales: ["Cliente"], zonaHoraria: "UTC" };
 const CUENTAN = cfg.respuestasQueCuentan;
 const dice = (text) => ({ message: { type: "text", text } });
 

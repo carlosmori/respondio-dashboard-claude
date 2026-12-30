@@ -41,6 +41,10 @@ Para agregarlo en Claude Code: `claude mcp add --transport http respondio https:
 
 `config.json` se lee en cada pedido: alcanza con recargar la página. Si cambia `src/`, hay que reiniciar.
 
+## Cambios simples
+
+Nombre, etapas, límites y colores son cambios de texto en `config.json`, `publico/estilo.css` y `publico/icono.svg`. Antes de tocar nada, decí en pocas líneas qué va a cambiar. Después hacelo con la herramienta de editar, un archivo por vez, y pedile a la persona que recargue la página. No hacen falta pruebas, capturas ni programas aparte.
+
 ## Al cambiar el código
 
 - Sin dependencias, salvo que no haya otra salida.
