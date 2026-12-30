@@ -56,6 +56,8 @@ Con dos botones de respuesta rápida: `Confirmo` y `Necesito cambiarlo`. Meta pi
 
 En tu tipo de evento: **More options → Invitee form → Add new question**. Escribí `Tu WhatsApp, para mandarte el recordatorio`, marcala como **obligatoria** y elegí la respuesta **Phone number**. De ahí sale el teléfono. ([Guía de Calendly](https://calendly.com/help/how-to-add-or-remove-invitee-questions))
 
+**Usá el evento que ya tenés.** El plan gratis permite uno solo activo: si creás otro, Calendly apaga el anterior sin avisar (comprobado el 30/12/2026).
+
 ### 3. Las tres llaves
 
 | Llave | Dónde se crea |

@@ -85,6 +85,8 @@ Módulo aparte, en `src/modulos/recordatorios/`. Es lo único que escribe en res
 8. Un ensayo en GitHub: `gh workflow run recordatorios.yml -f modo=ensayo` y `gh run watch`.
 9. Cuando la persona escriba ACTIVALO: vaciá `soloEstosTelefonos`, subí el cambio y `gh variable set ENVIO_ACTIVADO --body si`.
 
+**En Calendly gratis no crees ni actives otro tipo de evento**: apaga sin avisar el que la persona ya usa. Agregá la pregunta al que tiene.
+
 **Con los conectores** de Notion y Calendly podés ayudar en el chat: crear la pregunta del formulario, sumar columnas o vistas, contestar "¿quién viene mañana?". El envío diario no pasa por ellos: usa las llaves y siempre hace lo mismo.
 
 | Para cambiar | Archivo |
