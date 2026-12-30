@@ -104,8 +104,7 @@ git remote rename origin original
 gh repo create recordatorios-de-mi-negocio --private --source . --remote origin
 npm run recordatorios reloj
 git add -A && git commit -m "Recordatorios" && git push -u origin main
-gh repo set-default "$(git remote get-url origin)"
-gh secret set -f .env
+gh secret set -f .env -R "$(git remote get-url origin)"
 ```
 
 En la pestaña **Actions** de tu repositorio podés correr un ensayo. Para que mande todos los días, vaciá `soloEstosTelefonos` y creá la variable `ENVIO_ACTIVADO` con el valor `si`. Para frenarlo, borrala.
