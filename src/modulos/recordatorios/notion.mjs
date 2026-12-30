@@ -91,9 +91,16 @@ export function crearNotion({ llave, fuente, base = "https://api.notion.com/v1",
       try {
         const { properties } = await llamar("GET", `/data_sources/${id}`);
         const col = (c) => properties[COLUMNAS[c][0]].id;
+        const mostrar = (...cuales) => Object.keys(COLUMNAS).sort((a, z) => (cuales.indexOf(a) + 1 || 99) - (cuales.indexOf(z) + 1 || 99)).map((c) => ({ property_id: col(c), visible: cuales.includes(c) }));
+        // Notion arma la tabla con las columnas en orden alfabético y la llama "Default view".
+        const [tabla] = (await llamar("GET", "/views", { query: { data_source_id: id } })).results;
+        const anchos = { nombre: 190, telefono: 170, turno: 230, estado: 150, etapa: 130, servicio: 200, notas: 240 };
+        const enTabla = Object.keys(COLUMNAS).map((c) => ({ property_id: col(c), visible: c !== "calendly", ...(anchos[c] && { width: anchos[c] }) }));
+        await llamar("PATCH", `/views/${tabla.id}`, { cuerpo: { name: "Tabla", configuration: { type: "table", properties: enTabla } } });
+        vistas.push("Tabla");
         for (const [name, type, configuration] of [
-          ["Calendario", "calendar", { date_property_id: col("turno"), view_range: "week" }],
-          ["Por estado", "board", { group_by: { type: "select", property_id: col("estado"), sort: { type: "manual" } } }],
+          ["Calendario", "calendar", { date_property_id: col("turno"), view_range: "week", properties: mostrar("nombre", "estado") }],
+          ["Por estado", "board", { group_by: { type: "select", property_id: col("estado"), sort: { type: "manual" } }, properties: mostrar("nombre", "turno", "servicio") }],
         ]) {
           await llamar("POST", "/views", { repetir: false, cuerpo: { database_id: b.id, data_source_id: id, name, type, configuration: { type, ...configuration } } });
           vistas.push(name);

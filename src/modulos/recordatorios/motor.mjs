@@ -1,6 +1,6 @@
 // Las reglas. Tres modos: "ensayo" no toca nada, "anotar" solo pone al día Notion, "enviar" hace todo.
 import { ESTADOS } from "./notion.mjs";
-import { diaDelTurno, fechaLocal, horaDelTurno, sinTildes, zonaValida } from "./util.mjs";
+import { diaDelTurno, enZona, fechaLocal, horaDelTurno, sinTildes, zonaValida } from "./util.mjs";
 
 const DIA = 86_400_000;
 const NO_AVISAR = { [ESTADOS.cancelo]: "canceló el turno", [ESTADOS.cambia]: "pidió cambiarlo", [ESTADOS.confirmo]: "ya confirmó" };
@@ -40,7 +40,7 @@ export async function ejecutar({ cfg, calendly, crm, whatsapp, modo = "ensayo", 
       ?? (t.telefono ? filas.find((x) => x.telefono === t.telefono) : filas.find((x) => t.email && sinTildes(x.email) === sinTildes(t.email)));
     if (f && vistas.has(f)) continue; // Ya tiene uno más cercano: el resto entra cuando ese pase.
     if (f?.calendly === t.id) { vistas.add(f); continue; } // Ya estaba anotado. Lo que la persona corrigió a mano se respeta.
-    const datos = { turno: t.inicio, estado: ESTADOS.agendado, servicio: t.servicio, calendly: t.id };
+    const datos = { turno: enZona(t.inicio, zona), estado: ESTADOS.agendado, servicio: t.servicio, calendly: t.id };
     if (!f) {
       const nueva = { nombre: t.nombre, telefono: t.telefono || t.dicho, email: t.email, etapa: "Nuevo", ...datos };
       const id = anota ? await crm.crear(nueva) : `nueva-${filas.length}`;
@@ -113,10 +113,10 @@ export async function ejecutar({ cfg, calendly, crm, whatsapp, modo = "ensayo", 
       const contacto = await whatsapp.contacto(f);
       // Primero se anota y después se manda. Si algo se corta en el medio,
       // es preferible un recordatorio de menos que uno repetido.
-      await crm.cambiar(f.id, { aviso: new Date(ahora).toISOString(), estado: ESTADOS.avisado });
+      await crm.cambiar(f.id, { aviso: enZona(ahora, zona), estado: ESTADOS.avisado });
       mandando = true;
       aviso.mensaje = await whatsapp.mandar(contacto, listo, nombre, hora);
-      Object.assign(f, { aviso: new Date(ahora).toISOString(), estado: ESTADOS.avisado });
+      Object.assign(f, { aviso: enZona(ahora, zona), estado: ESTADOS.avisado });
       r.avisos.push({ ...aviso, contacto });
       log(`   Enviado a ${quien(f)}, ${hora}.`);
     } catch (e) {

@@ -81,7 +81,7 @@ Módulo aparte, en `src/modulos/recordatorios/`. Es lo único que escribe en res
 4. `npm run recordatorios llaves` y `npm run recordatorios base`.
 5. Un turno de prueba para mañana, a su nombre. `npm run recordatorios anotar` y que mire Notion.
 6. `npm run recordatorios ver`. Si la lista está bien, su número en `soloEstosTelefonos` y, cuando lo pida, `enviar`.
-7. GitHub: `git remote rename origin original`, `gh repo create NOMBRE --private --source . --remote origin`, `npm run recordatorios reloj`, commit, `git push -u origin main`, `gh secret set -f .env`. Si git rechaza el archivo del reloj: `gh auth refresh -s workflow`.
+7. GitHub: `git remote rename origin original`, `gh repo create NOMBRE --private --source . --remote origin`, `npm run recordatorios reloj`, commit, `git push -u origin main`, `gh repo set-default "$(git remote get-url origin)"` (hay dos remotos: sin esto `gh` no sabe cuál usar) y `gh secret set -f .env`. Si git rechaza el archivo del reloj: `gh auth refresh -s workflow`.
 8. Un ensayo en GitHub: `gh workflow run recordatorios.yml -f modo=ensayo` y `gh run watch`.
 9. Cuando la persona escriba ACTIVALO: vaciá `soloEstosTelefonos`, subí el cambio y `gh variable set ENVIO_ACTIVADO --body si`.
 

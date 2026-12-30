@@ -17,6 +17,15 @@ export const diaDelTurno = (turno, zona) => (!turno ? "" : SOLO_FECHA.test(turno
 export const horaDelTurno = (turno, zona) =>
   !turno || SOLO_FECHA.test(turno) ? "" : new Intl.DateTimeFormat("es", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(turno));
 
+// La misma hora, escrita como en el lugar del negocio: así Notion no le agrega "(GMT-3)".
+export function enZona(cuando, zona) {
+  const ms = Math.floor(new Date(cuando) / 1000) * 1000;
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: zona, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(ms).map((x) => [x.type, x.value]));
+  const local = `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`;
+  const corre = (Date.parse(local + "Z") - ms) / 60_000, dos = (n) => String(Math.floor(n)).padStart(2, "0");
+  return `${local}${corre < 0 ? "-" : "+"}${dos(Math.abs(corre) / 60)}:${dos(Math.abs(corre) % 60)}`;
+}
+
 export function zonaValida(zona) {
   try {
     return Boolean(zona && new Intl.DateTimeFormat("es", { timeZone: zona }));

@@ -97,7 +97,7 @@ const ACCIONES = {
     cfg.notion = { fuente: b.fuente, link: b.link };
     cfg.zonaHoraria ||= zonaDeAca();
     await guardarAjustes(cfg);
-    console.log(`  Lista creada en "${p.nombre || "tu página"}": ${b.link}\n  Vistas: Tabla${b.vistas.map((v) => ", " + v).join("")}. Zona horaria: ${cfg.zonaHoraria}`);
+    console.log(`  Lista creada en "${p.nombre || "tu página"}": ${b.link}\n  Vistas: ${b.vistas.join(", ") || "Tabla"}. Zona horaria: ${cfg.zonaHoraria}`);
   },
 
   ensayo: () => correr("ensayo"),

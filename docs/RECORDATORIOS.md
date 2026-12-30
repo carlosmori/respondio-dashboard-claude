@@ -104,6 +104,7 @@ git remote rename origin original
 gh repo create recordatorios-de-mi-negocio --private --source . --remote origin
 npm run recordatorios reloj
 git add -A && git commit -m "Recordatorios" && git push -u origin main
+gh repo set-default "$(git remote get-url origin)"
 gh secret set -f .env
 ```
 

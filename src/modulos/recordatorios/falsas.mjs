@@ -36,9 +36,11 @@ export function crearFalsas({ eventos = [], filas = [], contactos = [], mensajes
       }
       const leer = (props) => Object.fromEntries(Object.entries(props).map(([k, v]) => { const t = Object.keys(v)[0]; return [k, { type: t, [t]: Array.isArray(v[t]) ? v[t].map((x) => ({ plain_text: x.text.content })) : v[t] }]; }));
       if (m === "POST" && p === "/pages") { const f = { id: `fila-${serie++}`, properties: { ...VACIA(), ...leer(b.properties) } }; mundo.filas.push(f); return json(200, { id: f.id }); }
+      if (m === "PATCH" && p === "/views/tabla") { mundo.vistas.push({ ...b, type: "table" }); return json(200, { id: "tabla" }); }
       if (m === "PATCH") { const f = mundo.filas.find((x) => p === `/pages/${x.id}`); if (!f) return json(404, { message: "no existe" }); Object.assign(f.properties, leer(b.properties)); return json(200, { id: f.id }); }
       if (p === "/search") return json(200, { results: [{ id: "pagina-1", url: "https://www.notion.so/pagina-1", parent: { type: "workspace" }, properties: { title: { type: "title", title: [{ plain_text: "Mi negocio" }] } } }] });
       if (p === "/databases") { mundo.esquema = b.initial_data_source.properties; return json(200, { id: "base-1", url: "https://www.notion.so/base-1", data_sources: [{ id: "fuente-1" }] }); }
+      if (m === "GET" && p === "/views") return json(200, { results: [{ object: "view", id: "tabla" }] });
       if (p === "/views") { mundo.vistas.push(b); return json(200, { id: "vista" }); }
       if (/^\/data_sources\//.test(p)) return json(200, { properties: Object.fromEntries(Object.keys(mundo.esquema || {}).map((k) => [k, { id: "id-" + k }])) });
       return json(404, { message: "no existe" });

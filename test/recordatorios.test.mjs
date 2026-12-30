@@ -13,7 +13,7 @@ import { ejecutar } from "../src/modulos/recordatorios/motor.mjs";
 import { COLUMNAS, crearNotion } from "../src/modulos/recordatorios/notion.mjs";
 import { guardarPagina } from "../src/modulos/recordatorios/pagina.mjs";
 import { reloj } from "../src/modulos/recordatorios/reloj.mjs";
-import { crearPedidor, diaDelTurno, fechaLocal, horaDelTurno, telefono } from "../src/modulos/recordatorios/util.mjs";
+import { crearPedidor, diaDelTurno, fechaLocal, horaDelTurno, telefono, enZona } from "../src/modulos/recordatorios/util.mjs";
 import { crearWhatsapp } from "../src/modulos/recordatorios/whatsapp.mjs";
 
 const ZONA = "America/Argentina/Buenos_Aires";
@@ -61,7 +61,7 @@ test("de la reserva en Calendly al mensaje, con la fila en Notion", async () => 
   const { mundo, correr, ver } = armar({ eventos: [evento("e1", MANANA, "Ana Torres", "+1 202 555 0101")] });
   const r = await correr();
   assert.equal(r.avisos.length, 1);
-  assert.deepEqual(ver("Ana Torres"), { tel: TEL(1), turno: "2027-01-11T18:00:00.000Z", estado: "Avisado", etapa: "Nuevo", aviso: "2027-01-10T12:07:00.000Z", calendly: "e1/p-e1" });
+  assert.deepEqual(ver("Ana Torres"), { tel: TEL(1), turno: "2027-01-11T15:00:00-03:00", estado: "Avisado", etapa: "Nuevo", aviso: "2027-01-10T09:07:00-03:00", calendly: "e1/p-e1" });
   const { message, channelId } = mundo.enviados[0];
   assert.equal(channelId, 7);
   assert.deepEqual(message.template.components[0].parameters.map((p) => p.text), ["Ana", "15:00"]);
@@ -295,6 +295,13 @@ test("espera cuando un servicio pide frenar, y respeta el tope", async () => {
   assert.ok(Date.now() - t0 >= 110);
 });
 
+test("escribe la hora como en el lugar del negocio", () => {
+  assert.equal(enZona("2026-12-31T17:00:00.000000Z", ZONA), "2026-12-31T14:00:00-03:00");
+  assert.equal(enZona("2027-01-01T02:30:00Z", ZONA), "2026-12-31T23:30:00-03:00");
+  assert.equal(enZona("2027-07-01T12:00:00Z", "Europe/Madrid"), "2027-07-01T14:00:00+02:00");
+  assert.equal(enZona("2027-01-01T12:00:00Z", "Asia/Kolkata"), "2027-01-01T17:30:00+05:30");
+});
+
 test("crea la lista de Notion con todas las columnas y sus vistas", async () => {
   const mundo = crearFalsas();
   const notion = crearNotion({ llave: "N", pedir: mundo.pedir });
@@ -302,8 +309,10 @@ test("crea la lista de Notion con todas las columnas y sus vistas", async () => 
   const b = await notion.crearBase(p.id, "Clientes");
   assert.deepEqual(Object.keys(mundo.esquema), Object.values(COLUMNAS).map(([n]) => n));
   assert.equal(b.fuente, "fuente-1");
-  assert.deepEqual(mundo.vistas.map((v) => v.type), ["calendar", "board"]);
-  assert.equal(mundo.vistas[0].configuration.date_property_id, "id-Próximo turno");
+  assert.deepEqual(mundo.vistas.map((v) => v.type), ["table", "calendar", "board"]);
+  assert.equal(mundo.vistas[0].name, "Tabla");
+  assert.deepEqual(mundo.vistas[0].configuration.properties.slice(0, 3).map((x) => x.property_id), ["id-Nombre", "id-WhatsApp", "id-Próximo turno"]);
+  assert.equal(mundo.vistas[1].configuration.date_property_id, "id-Próximo turno");
 });
 
 test("el reloj lleva la hora y la zona del negocio, y arranca en ensayo", () => {
