@@ -30,15 +30,15 @@ export async function leerConfig(archivo = new URL("../config.json", import.meta
   return cfg;
 }
 
-export function llaveDeTexto(texto) {
-  const linea = texto.split(/\r?\n/).find((l) => /^\s*RESPONDIO_API_KEY\s*=/.test(l));
+export function llaveDeTexto(texto, nombre = "RESPONDIO_API_KEY") {
+  const linea = texto.split(/\r?\n/).find((l) => l.split("=")[0].trim() === nombre && l.includes("="));
   return linea ? linea.slice(linea.indexOf("=") + 1).trim().replace(/^(["'])(.*)\1$/, "$2") : "";
 }
 
 // Se lee cada vez que hace falta: si cargás la llave con el panel abierto, no hay que reiniciar.
-export async function leerLlave(archivo = ARCHIVO_LLAVE) {
+export async function leerLlave(archivo = ARCHIVO_LLAVE, nombre) {
   try {
-    return llaveDeTexto(await readFile(archivo, "utf8"));
+    return llaveDeTexto(await readFile(archivo, "utf8"), nombre);
   } catch (e) {
     if (e.code === "ENOENT") return "";
     throw e;

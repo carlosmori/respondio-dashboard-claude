@@ -61,6 +61,38 @@ Nombre, etapas, límites y colores son cambios de texto en `config.json`, `publi
 - El filtro `lastInteractionTime` funciona pero no figura en la referencia. Si lo rechaza, el panel sigue sin él y lee los contactos más nuevos hasta el tope.
 - No hay ruta para listar etapas, equipos ni reportes, ni historial de etapas.
 
-## Más adelante
+## Recordatorios de turnos
 
-Un módulo de recordatorios iría aparte, en `src/modulos/`, con su propio cliente para escribir, apagado por defecto. El panel tiene que seguir siendo de solo lectura. Todavía no está hecho.
+Módulo aparte, en `src/modulos/recordatorios/`. Es lo único que escribe en respond.io. El panel sigue siendo de solo lectura: no mezcles los clientes. La guía para la persona es `docs/RECORDATORIOS.md`; seguila con ella, de a un paso.
+
+**Reglas**
+
+- Un mensaje enviado no vuelve y se paga. No corras `npm run recordatorios enviar`, ni en GitHub, ni pongas `ENVIO_ACTIVADO` en `si`, sin que la persona haya visto el ensayo y te lo pida con esas palabras.
+- El primer envío real va solo a su propio número, con `soloEstosTelefonos`.
+- Las llaves se cargan con `npm run recordatorios llaves`. En Mac podés correrlo vos: abre un cartel por cada una. Al subirlas a GitHub usá `gh secret set -f .env`, que no las muestra.
+- El repositorio de la persona tiene que ser **privado**.
+- La lista de Notion tiene datos de clientes: no la copies a archivos ni la imprimas sin que haga falta.
+
+**Pasos**
+
+1. `npm run recordatorios demo`. Mostrale la página que abre.
+2. Que cree la plantilla en respond.io (texto en la guía). Meta puede tardar un día.
+3. Que cree las tres llaves. Mientras, preguntale su ciudad y a qué hora quiere que salga, y escribí `zonaHoraria` y `hora` en `recordatorios.json`. Elegí un minuto que no sea en punto.
+4. `npm run recordatorios llaves` y `npm run recordatorios base`.
+5. Un turno de prueba para mañana, a su nombre. `npm run recordatorios anotar` y que mire Notion.
+6. `npm run recordatorios ver`. Si la lista está bien, su número en `soloEstosTelefonos` y, cuando lo pida, `enviar`.
+7. GitHub: `git remote rename origin original`, `gh repo create NOMBRE --private --source . --remote origin`, `npm run recordatorios reloj`, commit, `git push -u origin main`, `gh secret set -f .env`. Si git rechaza el archivo del reloj: `gh auth refresh -s workflow`.
+8. Un ensayo en GitHub: `gh workflow run recordatorios.yml -f modo=ensayo` y `gh run watch`.
+9. Cuando la persona escriba ACTIVALO: vaciá `soloEstosTelefonos`, subí el cambio y `gh variable set ENVIO_ACTIVADO --body si`.
+
+**Con los conectores** de Notion y Calendly podés ayudar en el chat: crear la pregunta del formulario, sumar columnas o vistas, contestar "¿quién viene mañana?". El envío diario no pasa por ellos: usa las llaves y siempre hace lo mismo.
+
+| Para cambiar | Archivo |
+|---|---|
+| Hora, zona, máximo, plantilla, botones | `recordatorios.json` |
+| Las reglas de a quién se le avisa | `motor.mjs` |
+| Columnas de Notion | `COLUMNAS`, en `notion.mjs`, con el mismo nombre que en Notion |
+| Qué puede tocar en respond.io | `PERMITIDO`, en `whatsapp.mjs` |
+| Los servicios de mentira | `falsas.mjs`, para la demostración y las pruebas |
+
+Al cambiar algo: `npm test` y `npm run recordatorios demo`. Mantené el orden "primero anotar, después mandar" y no repitas nunca un envío que dio error.

@@ -6,7 +6,7 @@ Un panel que corre en tu computadora y contesta tres preguntas sobre tus chats d
 2. **¿Cuánto tardamos y quién atiende?** La demora típica, los que esperaron de más, a qué hora pasa y qué hizo cada persona.
 3. **¿Dónde se traba la gente?** En qué etapa hay más contactos sin un mensaje hace días.
 
-Solo lee: no manda mensajes ni cambia nada en tu cuenta.
+El panel solo lee: no manda mensajes ni cambia nada en tu cuenta. Los [recordatorios de turnos](#recordatorios-de-turnos) son un módulo aparte, apagado hasta que lo actives.
 
 ![El panel con datos inventados](docs/panel.png)
 
@@ -111,6 +111,16 @@ Los ajustes comunes están en `config.json`:
 | `maxContactos` | Cuántos contactos trae |
 | `zonaHoraria` | `null` usa la de tu computadora |
 | `puerto` | Dónde se abre |
+
+## Recordatorios de turnos
+
+Aparte del panel, este repositorio trae un módulo que avisa los turnos de mañana por WhatsApp: los lee de Calendly, los anota en una lista de Notion y manda una plantilla con respond.io.
+
+```bash
+npm run recordatorios demo
+```
+
+Lo muestra con datos inventados. No manda nada hasta que vos lo actives. La guía está en [docs/RECORDATORIOS.md](docs/RECORDATORIOS.md).
 
 ## Lo que la API no permite
 

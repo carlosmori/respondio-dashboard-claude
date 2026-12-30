@@ -1,0 +1,12 @@
+{
+  "zonaHoraria": null,
+  "hora": "9:07",
+  "maximoPorDia": 20,
+  "soloEstosTelefonos": [],
+  "plantilla": "recordatorio_turno",
+  "idioma": "es",
+  "canalId": null,
+  "respuestas": { "confirma": ["Confirmo"], "cambia": ["Necesito cambiarlo"] },
+  "calendly": { "pregunta": "WhatsApp", "soloEventos": [], "diasQueMira": 14 },
+  "notion": { "fuente": null, "link": null }
+}

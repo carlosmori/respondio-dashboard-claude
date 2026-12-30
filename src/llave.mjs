@@ -6,26 +6,26 @@ import { pathToFileURL } from "node:url";
 import { ARCHIVO_LLAVE } from "./config.mjs";
 import { crearCliente } from "./respondio.mjs";
 
-export async function guardarLlave(llave, archivo = ARCHIVO_LLAVE) {
+export async function guardarLlave(llave, archivo = ARCHIVO_LLAVE, nombre = "RESPONDIO_API_KEY") {
   let resto = "";
   try {
-    resto = (await readFile(archivo, "utf8")).split(/\r?\n/).filter((l) => l && !/^\s*RESPONDIO_API_KEY\s*=/.test(l)).join("\n");
+    resto = (await readFile(archivo, "utf8")).split(/\r?\n/).filter((l) => l && l.split("=")[0].trim() !== nombre).join("\n");
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
   }
-  await writeFile(archivo, `${resto ? resto + "\n" : ""}RESPONDIO_API_KEY=${llave}\n`, { mode: 0o600 });
+  await writeFile(archivo, `${resto ? resto + "\n" : ""}${nombre}=${llave}\n`, { mode: 0o600 });
   await chmod(archivo, 0o600);
 }
 
 export const limpiar = (texto) => texto.replace(/\x1b\[20[01]~/g, "").trim().replace(/^Bearer\s+/i, "");
 
-function preguntarEnTerminal() {
+function preguntarEnTerminal(servicio) {
   return new Promise((listo, cancelar) => {
     const { stdin, stdout } = process;
     let texto = "";
     // Primero se oculta el teclado y recién después se pide la llave: al revés, podría verse.
     stdin.setRawMode(true).setEncoding("utf8").resume();
-    stdout.write("\n  Pegá tu llave de respond.io y apretá Enter (no se va a ver): ");
+    stdout.write(`\n  Pegá tu llave de ${servicio} y apretá Enter (no se va a ver): `);
     stdin.on("data", function leer(d) {
       for (const c of d) {
         if (c === "\x03") { stdin.setRawMode(false); stdout.write("\n"); return cancelar(new Error("Cancelado.")); }
@@ -41,8 +41,8 @@ function preguntarEnTerminal() {
 }
 
 // Cuando lo corre Claude Code no hay teclado: en Mac se abre un cartel con el texto oculto.
-async function preguntarEnMac() {
-  const guion = 'text returned of (display dialog "Pegá tu llave de respond.io.\n\nSe guarda solo en esta computadora." default answer "" with hidden answer with title "Panel de respond.io" buttons {"Cancelar", "Guardar"} default button "Guardar" cancel button "Cancelar")';
+async function preguntarEnMac(servicio) {
+  const guion = 'text returned of (display dialog "Pegá tu llave de ' + servicio + '.\n\nSe guarda solo en esta computadora." default answer "" with hidden answer with title "Panel de respond.io" buttons {"Cancelar", "Guardar"} default button "Guardar" cancel button "Cancelar")';
   try {
     return (await promisify(execFile)("osascript", ["-e", guion])).stdout;
   } catch {
@@ -50,14 +50,20 @@ async function preguntarEnMac() {
   }
 }
 
-async function principal() {
+// Pide una llave sin mostrarla. `servicio` es lo que lee la persona; `comando`, qué correr si no hay dónde preguntar.
+export async function preguntarLlave(servicio, comando = "npm run llave") {
   let llave;
-  if (process.stdin.isTTY) llave = await preguntarEnTerminal();
-  else if (process.platform === "darwin") llave = await preguntarEnMac();
-  else throw new Error("Abrí una terminal en esta carpeta y corré: npm run llave");
+  if (process.stdin.isTTY) llave = await preguntarEnTerminal(servicio);
+  else if (process.platform === "darwin") llave = await preguntarEnMac(servicio);
+  else throw new Error(`Abrí una terminal en esta carpeta y corré: ${comando}`);
   llave = limpiar(llave);
   if (!llave) throw new Error("No pegaste nada. Probá de nuevo.");
   if (/\s/.test(llave)) throw new Error("La llave no lleva espacios. Copiala de nuevo, completa.");
+  return llave;
+}
+
+async function principal() {
+  const llave = await preguntarLlave("respond.io");
   console.log("  Probando la llave…");
   try {
     const usuarios = await crearCliente({ llave, intentos: 2 }).usuarios();

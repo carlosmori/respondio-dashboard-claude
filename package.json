@@ -10,6 +10,7 @@
     "start": "node src/servidor.mjs",
     "demo": "node src/servidor.mjs --demo",
     "llave": "node src/llave.mjs",
+    "recordatorios": "node src/modulos/recordatorios/index.mjs",
     "test": "node --test"
   }
 }
