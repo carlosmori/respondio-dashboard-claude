@@ -22,7 +22,7 @@ Usa datos inventados y no sale nada a internet.
 | | Para qué | Costo |
 |---|---|---|
 | respond.io | Mandar el WhatsApp | Plan Growth y saldo de WhatsApp. En la prueba gratis llegás hasta el ensayo, porque [no se puede cargar saldo](https://respond.io/help/organization-settings/whatsapp-fees) |
-| Notion | La lista | Gratis. Un espacio nuevo de una sola persona tiene [5.000 bloques](https://developers.notion.com/reference/workspace-block-limits), y cada cliente ocupa uno |
+| Notion | La lista | Gratis. Un espacio nuevo de una sola persona tiene [5.000 bloques](https://developers.notion.com/reference/workspace-block-limits), y cada cliente ocupa uno. Si sumás a otra persona al espacio, baja a 1.000 |
 | Calendly | Las reservas | Gratis, con [un tipo de evento](https://calendly.com/pricing). Es opcional |
 | GitHub | El reloj, para no dejar tu computadora prendida | Gratis para este uso |
 
