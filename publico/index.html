@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de respond.io</title>
+<link rel="icon" href="/icono.svg">
+<link rel="stylesheet" href="/estilo.css">
+<script src="/panel.js" type="module"></script>
+</head>
+<body>
+<header>
+  <img src="/icono.svg" alt="" width="30" height="30">
+  <h1 id="negocio">Panel de respond.io</h1>
+  <span id="demo" class="pastilla" hidden>Datos inventados</span>
+  <nav id="controles" hidden>
+    <div class="segmentos" role="group" aria-label="Período">
+      <button data-dias="7">7 días</button><button data-dias="14">14 días</button><button data-dias="30">30 días</button>
+    </div>
+    <button id="actualizar">Actualizar</button>
+  </nav>
+</header>
+<main id="contenido" aria-live="polite"></main>
+<footer id="pie"></footer>
+<div id="globo" role="tooltip" hidden></div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "respondio-dashboard-claude",
+  "version": "1.0.0",
+  "description": "Panel local de solo lectura para respond.io: a quién no le contestaste, cuánto tardan y dónde se traba la gente.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/servidor.mjs",
+    "demo": "node src/servidor.mjs --demo",
+    "llave": "node src/llave.mjs",
+    "test": "node --test"
+  }
+}

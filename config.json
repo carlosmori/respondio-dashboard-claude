@@ -1,0 +1,12 @@
+{
+  "negocio": "Mi negocio",
+  "zonaHoraria": null,
+  "etapas": [],
+  "etapasFinales": ["Cliente", "Customer", "Ganado", "Perdido", "Cold Lead"],
+  "minutosObjetivo": 60,
+  "diasSinMovimiento": 7,
+  "respuestasQueCuentan": ["user", "ai_agent", "echo"],
+  "maxContactos": 5000,
+  "maxConversaciones": 300,
+  "puerto": 4321
+}
