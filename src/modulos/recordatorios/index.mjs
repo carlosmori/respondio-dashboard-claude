@@ -121,7 +121,7 @@ async function correr(modo, pagina = false) {
   const calendly = cfg.calendly && crearCalendly({ llave: await pedirLlave("CALENDLY_TOKEN") });
   const crm = crearNotion({ llave: await pedirLlave("NOTION_TOKEN"), fuente: cfg.notion.fuente });
   const whatsapp = modo === "anotar" ? null : crearWhatsapp({ llave: await pedirLlave("RESPONDIO_API_KEY") });
-  const r = await ejecutar({ cfg, calendly, crm, whatsapp, modo, reservado: Boolean(process.env.GITHUB_ACTIONS) });
+  const r = await ejecutar({ cfg, calendly, crm, whatsapp, modo, reservado: Boolean(process.env.GITHUB_ACTIONS), ...(process.env.ESPERA_ENTREGA && { esperaEntrega: Number(process.env.ESPERA_ENTREGA) }) });
   if (pagina) abrir(await guardarPagina(r, { negocio: (await leerConfig()).negocio, botones: botones(cfg) }));
   if (r.fallidos.length) process.exitCode = 1;
 }

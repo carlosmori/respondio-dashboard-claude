@@ -184,6 +184,20 @@ test("si Calendly llama a la persona, el teléfono sale de ahí; y se puede eleg
   assert.equal(ver("Proveedor"), undefined);
 });
 
+test("con soloEventos, a las otras reservas de la cuenta no se las mira ni se las toca", async () => {
+  const { correr, mundo, ver, registro } = armar({
+    eventos: [evento("prueba", MANANA, "Ana Prueba", TEL(1), { name: "Consulta Clínica Aurora" }), evento("real", MANANA, "Cliente Real", TEL(2), { name: "Reunión" }), evento("baja", MANANA, "Otro Real", TEL(3), { name: "Reunión", status: "canceled" })],
+    filas: [agendado(3, { nombre: "Cargada a mano", calendly: "baja/p-baja" })],
+  });
+  await correr("enviar", { cfg: { calendly: { ...CFG.calendly, soloEventos: ["Consulta Clínica Aurora"] }, soloEstosTelefonos: [TEL(1)] } });
+  assert.deepEqual(mundo.pedidos.filter((p) => /invitees/.test(p.ruta)).map((p) => p.ruta), ["/scheduled_events/prueba/invitees"]);
+  assert.equal(ver("Cliente Real"), undefined);
+  assert.equal(ver("Cargada a mano").estado, "Agendado");
+  assert.deepEqual(mundo.contactos.map((c) => c.phone), [TEL(1)]);
+  assert.doesNotMatch(registro.join() + JSON.stringify(mundo.pedidos.filter((p) => p.metodo !== "GET").map((p) => p.cuerpo)), /Real|Reunión/);
+  assert.ok(mundo.pedidos.filter((p) => p.servicio === "calendly").every((p) => p.metodo === "GET"));
+});
+
 const chat = (minutos, texto, extra = {}) => ({ messageId: (AHORA - 86_400_000 + minutos * 60_000) * 1000, traffic: "incoming", message: { type: "text", text: texto }, status: [], ...extra });
 test("anota lo que contestaron después del aviso", async () => {
   const hoy = "2027-01-10T18:00:00Z", aviso = new Date(AHORA - 86_400_000).toISOString();
