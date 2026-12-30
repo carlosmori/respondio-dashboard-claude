@@ -53,19 +53,19 @@ function verEspera(p) {
     ? `${reales.length === 1 ? "persona espera" : "personas esperan"} una respuesta. ${reales[0].nombre} es quien más esperó: ${tiempo(Date.now() - reales[0].desde)}.`
     : "Nadie está esperando. Todos los chats abiertos que leí tienen respuesta.";
   s.append(el("div", "principal", el("b", "", String(reales.length)), el("p", "", frase)));
+  const hayVentana = p.esperando.some((e) => e.ventana != null);
   const fila = (e) => {
     const resta = e.ventana && e.ventana - Date.now();
-    const estado = e.cierre ? el("span", "pastilla", "Parece un cierre")
-      : e.ventana == null ? el("span", "suave", "—")
+    const estado = e.ventana == null ? el("span", "suave", "—")
       : resta > 0 ? el("span", "pastilla" + (resta < 4 * HORA ? " aviso" : ""), `Quedan ${tiempo(resta)}`)
       : el("span", "pastilla alerta", "Solo con plantilla");
     return [
-      el("td", "nombre", e.nombre, el("small", "", e.canal)), el("td", "nowrap", tiempo(Date.now() - e.desde)), el("td", "texto", e.texto, e.derivado ? el("small", "", "El agente lo derivó y nadie siguió") : null), el("td", "nowrap", e.etapa),
-      el("td", "nowrap" + (e.dueno ? "" : " suave"), e.dueno || "Sin asignar"), el("td", "nowrap", estado),
+      el("td", "nombre", e.nombre, el("small", "", e.canal)), el("td", "nowrap", tiempo(Date.now() - e.desde)), el("td", "texto", e.texto, e.derivado ? el("small", "", "El agente lo derivó y nadie siguió") : e.cierre ? el("small", "", "Parece un cierre") : null), el("td", "nowrap", e.etapa),
+      el("td", "nowrap" + (e.dueno ? "" : " suave"), e.dueno || "Sin asignar"), ...(hayVentana ? [el("td", "nowrap", estado)] : []),
     ];
   };
   if (p.esperando.length) {
-    const columnas = [["Cliente"], ["Espera"], ["Qué escribió"], ["Etapa"], ["Lo tiene"], ["Ventana de WhatsApp"]];
+    const columnas = [["Cliente"], ["Espera"], ["Qué escribió"], ["Etapa"], ["Lo tiene"], ...(hayVentana ? [["Ventana de WhatsApp"]] : [])];
     const cuerpo = tabla(columnas, p.esperando.slice(0, 10).map(fila));
     s.append(cuerpo);
     if (p.esperando.length > 10) {
@@ -76,7 +76,7 @@ function verEspera(p) {
     }
   }
   const notas = [];
-  if (p.esperando.some((e) => e.ventana != null)) notas.push("En WhatsApp podés escribir libremente hasta 24 horas después del último mensaje del cliente. Después, solo con una plantilla.");
+  if (hayVentana) notas.push("En WhatsApp podés escribir libremente hasta 24 horas después del último mensaje del cliente. Después, solo con una plantilla.");
   if (cierres) notas.push(`${plural(cierres, "mensaje parece", "mensajes parecen")} un “gracias” o un “dale” y no ${cierres === 1 ? "suma" : "suman"} al total.`);
   if (notas.length) s.append(el("p", "nota", notas.join(" ")));
   return s;
